@@ -8,14 +8,21 @@ GTK_REF="master"
 ICON_REF="master"
 WORK="$(mktemp -d)"
 
-dnf install -y git sassc glib2-devel
+# which: WhiteSur's lib-core.sh runs `which sudo`; gtk-update-icon-cache: the icon installer calls it.
+dnf install -y git sassc glib2-devel which gtk-update-icon-cache
+
+# The build container has no login user. WhiteSur's lib-core.sh resolves one with
+# `getent passwd "$USER"` under `set -e`; an empty $USER makes it exit silently.
+export USER=root HOME=/root
 
 git clone --depth 1 --branch "$GTK_REF" https://github.com/vinceliuice/WhiteSur-gtk-theme.git "$WORK/gtk"
 git clone --depth 1 --branch "$ICON_REF" https://github.com/vinceliuice/WhiteSur-icon-theme.git "$WORK/icons"
 
-# Space Black: dark variant only.
-"$WORK/gtk/install.sh" -d /usr/share/themes -c dark
-"$WORK/icons/install.sh" -d /usr/share/icons
+# Space Black: dark variant only. The installers can exit without a message, so name the failing step.
+"$WORK/gtk/install.sh" -d /usr/share/themes -c dark \
+  || { rc=$?; echo "ERROR: WhiteSur GTK install.sh failed (exit $rc)" >&2; exit "$rc"; }
+"$WORK/icons/install.sh" -d /usr/share/icons \
+  || { rc=$?; echo "ERROR: WhiteSur icon install.sh failed (exit $rc)" >&2; exit "$rc"; }
 
 # Fail the build if the names used in zz1-eldeniz.gschema.override are missing.
 for d in /usr/share/themes/WhiteSur-Dark /usr/share/icons/WhiteSur-dark; do
