@@ -1,4 +1,7 @@
 # bootc-image-builder config for the eldeniz-os-zephyrus installer ISO (anaconda-iso).
+# The ISO installs the eldeniz-os image (bootc-image-builder can't build from Bluefin);
+# the %post below points the system at eldeniz-os-zephyrus, and the first
+# `sudo bootc upgrade` + reboot switches to it (NVIDIA, asusctl, supergfxctl).
 # OWNER is replaced with the lowercase GitHub owner by .github/workflows/build.yml.
 #
 # DUAL-BOOT SAFETY: this kickstart has no storage commands, so the installer always

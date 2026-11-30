@@ -186,6 +186,9 @@ Key names are typical for ASUS ROG; **verify on your model**:
 - [ ] Boot Windows once to confirm it starts: from the GRUB menu if it lists **Windows Boot Manager**, otherwise
       from the firmware boot menu (`ESC` / `F8`). (If GRUB hides its menu, hold `Shift` or press `Esc` during boot.)
 - [ ] If you suspended BitLocker, resume it now from Windows (`manage-bde -protectors -enable C:`).
+- [ ] Zephyrus ISO only: the installer puts the plain eldeniz-os image on disk (still on the Intel GPU).
+      Connect to the internet, then switch to the Zephyrus image (NVIDIA, asusctl) once:
+      `sudo bootc upgrade` and reboot. `bootc status` must then show `eldeniz-os-zephyrus`.
 - [ ] Zephyrus image, Secure Boot on: enroll the Universal Blue signing key so the NVIDIA module loads.
       In a terminal run `ujust enroll-secure-boot-key`, reboot, and in the blue MOK screen choose Enroll MOK.
       The password is `universalblue` (Universal Blue's documented default; verify in the command's output).

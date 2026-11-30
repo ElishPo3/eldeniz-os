@@ -47,7 +47,9 @@ jobs:
     name: ISO ${{ matrix.image }}
     needs: bluebuild
     if: github.event_name == 'workflow_dispatch' && inputs.build-iso
-    runs-on: ubuntu-26.04
+    # osbuild could not mount /dev inside the builder on ubuntu-26.04 ("permission denied");
+    # bootc-image-builder-action runs its own image builds on ubuntu-24.04.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: read
@@ -57,8 +59,13 @@ jobs:
       matrix:
         include:
           - image: eldeniz-os
+            source: eldeniz-os
             config: ./disk_config/iso.toml
+          # bootc-image-builder has no installer repos for Bluefin ("distribution bluefin-45"),
+          # so this ISO installs eldeniz-os and its kickstart switches the system to the
+          # zephyrus image; the first `bootc upgrade` brings in NVIDIA + asusctl.
           - image: eldeniz-os-zephyrus
+            source: eldeniz-os
             config: ./disk_config/iso-zephyrus.toml
     steps:
       - uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
@@ -69,7 +76,7 @@ jobs:
       - name: Prepare image reference
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          echo "IMAGE_REF=ghcr.io/${owner}/${{ matrix.image }}:latest" >> "$GITHUB_ENV"
+          echo "IMAGE_REF=ghcr.io/${owner}/${{ matrix.source }}:latest" >> "$GITHUB_ENV"
           echo "USER_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "USER_GID=$(id -g)" >> "$GITHUB_ENV"
           sed -i "s|ghcr.io/OWNER/|ghcr.io/${owner}/|g" "${{ matrix.config }}"
