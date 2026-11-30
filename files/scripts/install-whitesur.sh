@@ -19,8 +19,10 @@ git clone --depth 1 --branch "$GTK_REF" https://github.com/vinceliuice/WhiteSur-
 git clone --depth 1 --branch "$ICON_REF" https://github.com/vinceliuice/WhiteSur-icon-theme.git "$WORK/icons"
 
 # Space Black: dark variant only. The installers can exit without a message, so name the failing step.
-"$WORK/gtk/install.sh" -d /usr/share/themes -c dark \
-  || { rc=$?; echo "ERROR: WhiteSur GTK install.sh failed (exit $rc)" >&2; exit "$rc"; }
+# Traced to a file; on failure the last traced commands show where it stopped.
+bash -x "$WORK/gtk/install.sh" -d /usr/share/themes -c dark 2> "$WORK/gtk-trace.log" \
+  || { rc=$?; echo "ERROR: WhiteSur GTK install.sh failed (exit $rc). Last traced commands:" >&2
+       tail -n 60 "$WORK/gtk-trace.log" >&2; exit "$rc"; }
 "$WORK/icons/install.sh" -d /usr/share/icons \
   || { rc=$?; echo "ERROR: WhiteSur icon install.sh failed (exit $rc)" >&2; exit "$rc"; }
 
