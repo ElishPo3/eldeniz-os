@@ -125,6 +125,10 @@ eldeniz-os/
 - Unverified names (Flatpak IDs, theme dir names, Wayland app IDs) get a comment saying so.
 
 ### Status
-- Phase 1 (now): BlueBuild repo written. Not pushed, not built, no `cosign.pub` yet.
-- Next: push, build the ISO in CI, test `eldeniz-os.iso` in VMware Workstation (installed: 26.0.1,
-  `C:\Program Files\VMware\VMware Workstation\vmrun.exe`, not on PATH).
+- Repo: https://github.com/ElishPo3/eldeniz-os (public). Both images build green and are public:
+  `ghcr.io/elishpo3/eldeniz-os:latest`, `ghcr.io/elishpo3/eldeniz-os-zephyrus:latest` (2026-11-30).
+- Build lessons: WhiteSur's installer needs `USER`, `HOME` and `TERM` set in the build container,
+  or it exits silently (see `files/scripts/install-whitesur.sh`). Set `SIGNING_SECRET` with
+  `cmd /c "gh secret set ... < cosign.key"`; a PowerShell 5.1 pipe stored it empty.
+- Next: build the ISO (manual workflow run), test `eldeniz-os.iso` in VMware Workstation (installed:
+  26.0.1, `C:\Program Files\VMware\VMware Workstation\vmrun.exe`, not on PATH).
