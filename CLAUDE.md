@@ -130,5 +130,9 @@ eldeniz-os/
 - Build lessons: WhiteSur's installer needs `USER`, `HOME` and `TERM` set in the build container,
   or it exits silently (see `files/scripts/install-whitesur.sh`). Set `SIGNING_SECRET` with
   `cmd /c "gh secret set ... < cosign.key"`; a PowerShell 5.1 pipe stored it empty.
-- Next: build the ISO (manual workflow run), test `eldeniz-os.iso` in VMware Workstation (installed:
-  26.0.1, `C:\Program Files\VMware\VMware Workstation\vmrun.exe`, not on PATH).
+- ISOs build green (run 46404179500, ~12 min each, ~4.9 GB). ISO job needs `ubuntu-24.04`,
+  `./`-prefixed config paths and `--rootfs=btrfs`. Both ISOs install the eldeniz-os image; the Zephyrus
+  ISO's kickstart switches to `eldeniz-os-zephyrus` (bootc-image-builder can't build from Bluefin).
+- VMware test VM: `Documents\Virtual Machines\eldeniz-os-test\eldeniz-os-test.vmx` (UEFI, 4 CPU, 8 GB,
+  64 GB NVMe, ISO at `iso\bootiso\install.iso`). vmrun: `C:\Program Files\VMware\VMware Workstation\vmrun.exe`.
+- Next: install in the VM and check the desktop, dock, theme and Flatpaks.
