@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# Test image: plain Silverblue, no NVIDIA. For a VM or a secondary laptop.
+name: eldeniz-os
+description: eldeniz-os test image (Silverblue, macOS-style GNOME, trading apps, Ellie placeholder)
+
+base-image: ghcr.io/ublue-os/silverblue-main
+image-version: latest
+
+modules:
+  # Silverblue ships no dock or blur, so add them. Must run before the gschema
+  # override in common.yml, which sets keys from their schemas.
+  - type: gnome-extensions
+    install:
+      - Dash to Dock # 307, dash-to-dock@micxgx.gmail.com
+      - Blur my Shell # 3193, blur-my-shell@aunetx
+
+  - from-file: common.yml
+
+  - type: signing

@@ -1,0 +1,97 @@
+name: bluebuild
+
+on:
+  schedule:
+    - cron: "00 06 * * *" # daily rebuild picks up base-image updates
+  push:
+    paths-ignore:
+      - "**.md"
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build-iso:
+        description: Also build the installer ISOs (slow, ~30-60 min)
+        type: boolean
+        default: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  bluebuild:
+    name: Image ${{ matrix.recipe }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        recipe:
+          - recipe.yml
+          - recipe-zephyrus.yml
+    steps:
+      - uses: blue-build/github-action@v1.13
+        with:
+          recipe: ${{ matrix.recipe }}
+          cosign_private_key: ${{ secrets.SIGNING_SECRET }}
+          registry_token: ${{ github.token }}
+          pr_event_number: ${{ github.event.number }}
+          maximize_build_space: true
+
+  # Installer ISOs, built from the images pushed above. Manual runs only.
+  # Steps follow ublue-os/image-template's build-disk.yml (bootc-image-builder).
+  iso:
+    name: ISO ${{ matrix.image }}
+    needs: bluebuild
+    if: github.event_name == 'workflow_dispatch' && inputs.build-iso
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: eldeniz-os
+            config: disk_config/iso.toml
+          - image: eldeniz-os-zephyrus
+            config: disk_config/iso-zephyrus.toml
+    steps:
+      - uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+        with:
+          remove-codeql: true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # GHCR paths must be lowercase; the ISO config holds an OWNER placeholder.
+      - name: Prepare image reference
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "IMAGE_REF=ghcr.io/${owner}/${{ matrix.image }}:latest" >> "$GITHUB_ENV"
+          echo "USER_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "USER_GID=$(id -g)" >> "$GITHUB_ENV"
+          sed -i "s|ghcr.io/OWNER/|ghcr.io/${owner}/|g" "${{ matrix.config }}"
+
+      - name: Build ISO
+        id: build
+        uses: osbuild/bootc-image-builder-action@8661cd3832544ad68c12dcde8681b13ab0f56a8d # main
+        with:
+          builder-image: quay.io/centos-bootc/bootc-image-builder:latest
+          config-file: ${{ matrix.config }}
+          image: ${{ env.IMAGE_REF }}
+          chown: ${{ env.USER_UID }}:${{ env.USER_GID }}
+          types: anaconda-iso
+          additional-args: --use-librepo=True
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.image }}-iso
+          path: ${{ steps.build.outputs.output-directory }}
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

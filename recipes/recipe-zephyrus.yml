@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# Laptop image: ASUS ROG Zephyrus G16 (Core Ultra 9 285H, RTX 5070 Laptop / Blackwell).
+# Base is Bluefin with NVIDIA open kernel modules. Universal Blue no longer builds
+# silverblue-asus-nvidia-open (ASUS images ended after Fedora 41), so asusctl and
+# supergfxctl come from the asus-linux COPR instead.
+# Bluefin already ships Dash to Dock and Blur my Shell, so no gnome-extensions module here.
+name: eldeniz-os-zephyrus
+description: eldeniz-os for the ROG Zephyrus G16 (Bluefin, NVIDIA open, asusctl, supergfxctl)
+
+base-image: ghcr.io/ublue-os/bluefin-nvidia-open
+image-version: stable
+
+modules:
+  - type: dnf
+    repos:
+      copr:
+        - lukenukem/asus-linux
+    install:
+      packages:
+        - asusctl
+        - supergfxctl
+
+  - type: systemd
+    system:
+      enabled:
+        - supergfxd.service
+
+  - from-file: common.yml
+
+  - type: signing

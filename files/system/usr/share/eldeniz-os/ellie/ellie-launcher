@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Placeholder Ellie launcher, started by ellie.service (systemd user unit).
+# Image content is read-only; per-user code and data live in ~/.local/share/eldeniz-os/ellie.
+set -euo pipefail
+
+ELLIE_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/eldeniz-os/ellie"
+mkdir -p "$ELLIE_HOME"
+
+if [[ -x "$ELLIE_HOME/run" ]]; then
+  exec "$ELLIE_HOME/run"
+fi
+
+echo "Ellie is not installed yet ($ELLIE_HOME/run missing). Exiting."
+exit 0

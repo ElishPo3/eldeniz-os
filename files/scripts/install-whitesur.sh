@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Build-time only (BlueBuild script module, runs as root inside the image build).
+# Installs WhiteSur GTK + icon themes system-wide.
+set -euo pipefail
+
+# shortcut: tracks master; pin both refs to a commit SHA after the first green build.
+GTK_REF="master"
+ICON_REF="master"
+WORK="$(mktemp -d)"
+
+dnf install -y git sassc glib2-devel
+
+git clone --depth 1 --branch "$GTK_REF" https://github.com/vinceliuice/WhiteSur-gtk-theme.git "$WORK/gtk"
+git clone --depth 1 --branch "$ICON_REF" https://github.com/vinceliuice/WhiteSur-icon-theme.git "$WORK/icons"
+
+# Space Black: dark variant only.
+"$WORK/gtk/install.sh" -d /usr/share/themes -c dark
+"$WORK/icons/install.sh" -d /usr/share/icons
+
+# Fail the build if the names used in zz1-eldeniz.gschema.override are missing.
+for d in /usr/share/themes/WhiteSur-Dark /usr/share/icons/WhiteSur-dark; do
+  [[ -d "$d" ]] || { echo "ERROR: expected $d after install; check theme names" >&2; ls /usr/share/themes /usr/share/icons >&2; exit 1; }
+done
+
+# Build tools stay installed: removing them could also remove packages the base image already had.
+rm -rf "$WORK"

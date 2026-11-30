@@ -1,0 +1,4 @@
+# Image signing private key: lives only in the SIGNING_SECRET GitHub secret.
+cosign.key
+cosign.private
+*.key

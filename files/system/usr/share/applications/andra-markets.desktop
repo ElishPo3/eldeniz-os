@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Andra Markets
+Comment=Andra Markets trading platform
+Exec=flatpak run com.brave.Browser --app=https://andramarkets.com --profile-directory=AndraMarkets
+Icon=andra-markets
+Terminal=false
+Categories=Finance;Office;
+# Wayland app_id Brave gives --app windows; unverified, check with Looking Glass (Alt+F2, lg) if the dock shows a second icon.
+StartupWMClass=brave-andramarkets.com__-AndraMarkets

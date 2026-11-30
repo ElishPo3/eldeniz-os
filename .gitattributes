@@ -1,0 +1,4 @@
+# Scripts run on Fedora; CRLF breaks bash.
+*.sh text eol=lf
+*.service text eol=lf
+*.timer text eol=lf

@@ -1,0 +1,56 @@
+# eldeniz-os defaults: "Space Black / Apple Pro". zz1 sorts after the base image's zz0 files, so these win.
+# Users can still change any of these in Settings; overrides only set defaults.
+# Every key below must exist in the installed schema, or the build fails (glib-compile-schemas --strict).
+
+[org.gnome.desktop.interface]
+gtk-theme='WhiteSur-Dark'
+icon-theme='WhiteSur-dark'
+color-scheme='prefer-dark'
+accent-color='slate'
+font-name='Inter 10'
+document-font-name='Inter 10'
+monospace-font-name='JetBrains Mono 10'
+font-antialiasing='grayscale'
+font-hinting='slight'
+enable-hot-corners=false
+
+# macOS window buttons: close, minimize, maximize on the left.
+[org.gnome.desktop.wm.preferences]
+button-layout='close,minimize,maximize:'
+titlebar-font='Inter Semi-Bold 10'
+
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/eldeniz-os/obsidian.svg'
+picture-uri-dark='file:///usr/share/backgrounds/eldeniz-os/obsidian.svg'
+picture-options='zoom'
+primary-color='#0a0a0c'
+color-shading-type='solid'
+
+[org.gnome.desktop.screensaver]
+picture-uri='file:///usr/share/backgrounds/eldeniz-os/obsidian.svg'
+picture-options='zoom'
+primary-color='#0a0a0c'
+
+# Workspaces stay GNOME-default (dynamic). The trading workspace opens on demand.
+
+# Dock = everyday apps only. Trading apps live in the app grid.
+[org.gnome.shell]
+enabled-extensions=['dash-to-dock@micxgx.gmail.com', 'blur-my-shell@aunetx']
+favorite-apps=['org.gnome.Nautilus.desktop', 'com.brave.Browser.desktop', 'org.telegram.desktop.desktop', 'com.spotify.Client.desktop', 'org.onlyoffice.desktopeditors.desktop', 'org.videolan.VLC.desktop', 'net.nokyan.Resources.desktop', 'org.gnome.Ptyxis.desktop']
+
+# Compact glass dock: 38 px icons, hides when a window touches it, near-black at 45%.
+# Blur my Shell blurs it with its default settings.
+[org.gnome.shell.extensions.dash-to-dock]
+dock-position='BOTTOM'
+dock-fixed=false
+autohide=true
+intellihide=true
+extend-height=false
+dash-max-icon-size=38
+custom-theme-shrink=true
+transparency-mode='FIXED'
+background-opacity=0.45
+custom-background-color=true
+background-color='#0b0b0d'
+show-trash=false
+show-mounts=false

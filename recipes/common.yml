@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
+# Modules shared by recipe.yml (test image) and recipe-zephyrus.yml (laptop image).
+# eldeniz-os is an everyday OS first. Trading, Ellie and Gargantua are optional layers:
+# installed, but nothing from them autostarts or sits in the dock.
+modules:
+  # files/system/* is copied to / in the image (desktop file, icon, Ellie unit + placeholder).
+  - type: files
+    files:
+      - source: system
+        destination: /
+
+  # Space Black fonts: Inter (UI) + JetBrains Mono (terminal/monospace).
+  - type: dnf
+    install:
+      packages:
+        - rsms-inter-fonts
+        - jetbrains-mono-fonts-all
+
+  # WhiteSur GTK + icon themes, built into /usr/share at image build time.
+  - type: script
+    scripts:
+      - install-whitesur.sh
+
+  - type: default-flatpaks
+    configurations:
+      # Everyday essentials (pinned in the dock).
+      - scope: system
+        notify: true
+        install:
+          - com.brave.Browser # also runs the Andra Markets web app
+          - org.telegram.desktop
+          - com.spotify.Client
+          - org.videolan.VLC
+          - org.onlyoffice.desktopeditors
+          - net.nokyan.Resources # Activity Monitor
+          - com.mattjakeman.ExtensionManager
+          - com.github.tchx84.Flatseal
+      # Trading layer (in the app grid only; opened on demand).
+      - scope: system
+        notify: true
+        install:
+          - com.tradingview.tradingview # community package, not verified by TradingView
+          - com.discordapp.Discord
+
+  # Ellie: ellie.service ships in files/system but is NOT enabled at login.
+  # It starts on demand from the hotkey (systemctl --user start ellie.service).
+
+  # macOS look: WhiteSur theme, left-side window buttons, bottom dock, blur, everyday dock.
+  - type: gschema-overrides
+    include:
+      - zz1-eldeniz.gschema.override

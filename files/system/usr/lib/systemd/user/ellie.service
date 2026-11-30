@@ -1,0 +1,14 @@
+[Unit]
+Description=Ellie assistant (eldeniz-os, on demand: started by the hotkey, not at login)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+# Placeholder launcher in the image; it exits 0 until Ellie is installed.
+ExecStart=/usr/bin/bash /usr/share/eldeniz-os/ellie/ellie-launcher
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<!-- Lists the eldeniz-os wallpaper in Settings > Appearance. -->
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>eldeniz-os Obsidian</name>
+    <filename>/usr/share/backgrounds/eldeniz-os/obsidian.svg</filename>
+    <filename-dark>/usr/share/backgrounds/eldeniz-os/obsidian.svg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#0a0a0c</pcolor>
+    <scolor>#0a0a0c</scolor>
+  </wallpaper>
+</wallpapers>
