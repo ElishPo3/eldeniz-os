@@ -1,0 +1,16 @@
+[Unit]
+Description=Gargantua journal web app on http://127.0.0.1:4173 (talks to ellie-bridge)
+# Installed per user by gargantua-install; skipped cleanly until then.
+ConditionPathExists=%h/.local/share/eldeniz-os/gargantua/journal/index.html
+Wants=ellie-bridge.service
+After=ellie-bridge.service
+
+[Service]
+Type=simple
+# Loopback only. ellie-bridge accepts the http://127.0.0.1:<port> origin.
+ExecStart=/usr/bin/python3 -m http.server 4173 --bind 127.0.0.1 --directory %h/.local/share/eldeniz-os/gargantua/journal
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

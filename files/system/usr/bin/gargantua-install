@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# gargantua-install: installs (or updates) the Gargantua layer for the current user.
+#
+# gargantua-os is private and this image is public, so its build is not in the image. This script
+# downloads the rolling `main-build` release (ellie-bridge + journal web app) of
+# ElishPo3/gargantua-os with the owner's own GitHub token, unpacks it into
+# ~/.local/share/eldeniz-os/gargantua and restarts the two user services that the image enables:
+#   ellie-bridge.service       API on 127.0.0.1:47100 (core.db in ~/.local/share/gargantua)
+#   gargantua-journal.service  the journal on http://127.0.0.1:4173
+#
+# Token: a fine-grained GitHub token with read-only "Contents" on ElishPo3/gargantua-os.
+# Give it as GITHUB_TOKEN, or type it when asked. It is used for this download only, never saved.
+set -euo pipefail
+
+REPO="ElishPo3/gargantua-os"
+TAG="main-build"
+ASSET="gargantua-linux-x86_64.tar.gz"
+DEST="${XDG_DATA_HOME:-$HOME/.local/share}/eldeniz-os/gargantua"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/gargantua"
+API="https://api.github.com/repos/$REPO"
+
+die() { echo "gargantua-install: $*" >&2; exit 1; }
+
+[[ "$(uname -m)" == "x86_64" ]] || die "only x86_64 builds exist"
+
+token="${GITHUB_TOKEN:-}"
+if [[ -z "$token" ]]; then
+  read -rsp "GitHub token (read-only Contents on $REPO): " token
+  echo
+fi
+[[ -n "$token" ]] || die "no token given"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+curl -fsSL -H "Authorization: Bearer $token" -H "Accept: application/vnd.github+json" \
+  "$API/releases/tags/$TAG" -o "$tmp/release.json" \
+  || die "cannot read release $TAG of $REPO (token or network)"
+
+asset_url="$(python3 - "$tmp/release.json" "$ASSET" <<'PY'
+import json, sys
+rel = json.load(open(sys.argv[1]))
+print(next((a["url"] for a in rel.get("assets", []) if a["name"] == sys.argv[2]), ""))
+PY
+)"
+[[ -n "$asset_url" ]] || die "release $TAG has no $ASSET"
+
+curl -fsSL -H "Authorization: Bearer $token" -H "Accept: application/octet-stream" \
+  "$asset_url" -o "$tmp/$ASSET" || die "download failed"
+unset token
+
+tar -xzf "$tmp/$ASSET" -C "$tmp"
+src="$tmp/gargantua-linux-x86_64"
+[[ -x "$src/bin/ellie-bridge" ]] || die "the archive has no bin/ellie-bridge"
+[[ -f "$src/journal/index.html" ]] || die "the archive has no journal/index.html"
+
+# Swap in the new build whole; core.db lives elsewhere ($DATA) and is never touched.
+mkdir -p "$(dirname "$DEST")" "$DATA"
+rm -rf "$DEST.new"
+cp -r "$src" "$DEST.new"
+rm -rf "$DEST.old"
+[[ -d "$DEST" ]] && mv "$DEST" "$DEST.old"
+mv "$DEST.new" "$DEST"
+rm -rf "$DEST.old"
+
+systemctl --user daemon-reload
+systemctl --user restart ellie-bridge.service gargantua-journal.service
+
+echo "Installed $(cat "$DEST/VERSION" 2>/dev/null || echo "unknown build")."
+echo "Journal: http://127.0.0.1:4173  (API: 127.0.0.1:47100, data: $DATA/core.db)"
