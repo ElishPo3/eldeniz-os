@@ -51,7 +51,9 @@ eldeniz-os/
 ├── files/
 │   ├── system/                 copied to / in the image
 │   │   └── usr/
+│   │       ├── bin/gargantua-install     per-user installer of the Gargantua layer
 │   │       ├── lib/systemd/user/ellie.service
+│   │       ├── lib/systemd/user/ellie-bridge.service, gargantua-journal.service
 │   │       ├── share/applications/andra-markets.desktop
 │   │       ├── share/backgrounds/eldeniz-os/obsidian.svg
 │   │       ├── share/gnome-background-properties/eldeniz-os.xml
@@ -62,7 +64,7 @@ eldeniz-os/
 ├── disk_config/
 │   ├── iso.toml                ISO config for eldeniz-os (bootc-image-builder, anaconda-iso)
 │   └── iso-zephyrus.toml       ISO config for eldeniz-os-zephyrus
-├── .github/workflows/build.yml image build (both recipes) + manual ISO job
+├── .github/workflows/build.yml image build (both recipes) + manual ISO job (`iso` input picks the ISO)
 ├── docs/
 │   ├── 01-windows-dualboot-prep.md
 │   └── 03-bluebuild-iso-guide.md
@@ -101,7 +103,14 @@ eldeniz-os/
    `Super+Shift+E` if GNOME already uses `Super+E`. The image ships a placeholder launcher in
    `/usr/share/eldeniz-os/ellie/`; real code lives per user in `~/.local/share/eldeniz-os/ellie/`
    (launcher runs `run` there if present). Runtime (Python or Node) is decided when Ellie is built.
-6. **Gargantua layer** (optional): not defined yet. Same rule as the other layers: on demand only.
+6. **Gargantua layer** (optional; login start approved by the owner 2026-12-05): two user units,
+   enabled at login: `ellie-bridge.service` (journal API on `127.0.0.1:47100`, data in
+   `~/.local/share/gargantua/core.db`) and `gargantua-journal.service` (the journal web app on
+   `http://127.0.0.1:4173`, served by `python3 -m http.server`). gargantua-os is **private** and this
+   image is **public**, so its code never goes into the image: the owner runs `gargantua-install` once
+   per user (and again to update). It downloads the rolling `main-build` release of
+   `ElishPo3/gargantua-os` (built by that repo's `linux-release` workflow) with a read-only GitHub token
+   into `~/.local/share/eldeniz-os/gargantua/`. Until then both units are skipped by `ConditionPathExists`.
 
 ## Rules
 

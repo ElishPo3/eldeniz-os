@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
 # Modules shared by recipe.yml (test image) and recipe-zephyrus.yml (laptop image).
 # eldeniz-os is an everyday OS first. Trading, Ellie and Gargantua are optional layers:
-# installed, but nothing from them autostarts or sits in the dock.
+# installed, but nothing from them sits in the dock, and only the Gargantua units (approved, below)
+# start at login.
 modules:
   # files/system/* is copied to / in the image (desktop file, icon, Ellie unit + placeholder).
   - type: files
@@ -44,6 +45,16 @@ modules:
 
   # Ellie: ellie.service ships in files/system but is NOT enabled at login.
   # It starts on demand from the hotkey (systemctl --user start ellie.service).
+
+  # Gargantua layer (owner approval 2026-12-05): ellie-bridge (API, 127.0.0.1:47100) and the journal
+  # web app (http://127.0.0.1:4173) start at login. gargantua-os is private and this image is public,
+  # so the code is not in the image: the owner runs `gargantua-install` once per user, and until then
+  # both units are skipped by their ConditionPathExists.
+  - type: systemd
+    user:
+      enabled:
+        - ellie-bridge.service
+        - gargantua-journal.service
 
   # macOS look: WhiteSur theme, left-side window buttons, bottom dock, blur, everyday dock.
   - type: gschema-overrides

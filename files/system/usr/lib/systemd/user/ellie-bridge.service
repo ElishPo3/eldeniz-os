@@ -1,0 +1,15 @@
+[Unit]
+Description=ellie-bridge (Gargantua journal API on 127.0.0.1:47100)
+# Installed per user by gargantua-install (the code is private, so it is not in this public image).
+# Until then the unit is skipped cleanly at login.
+ConditionPathExists=%h/.local/share/eldeniz-os/gargantua/bin/ellie-bridge
+
+[Service]
+Type=simple
+# Default database: ~/.local/share/gargantua/core.db (created by gargantua-install's folder).
+ExecStart=%h/.local/share/eldeniz-os/gargantua/bin/ellie-bridge
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

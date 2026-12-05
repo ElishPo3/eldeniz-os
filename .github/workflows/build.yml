@@ -10,9 +10,14 @@ on:
   workflow_dispatch:
     inputs:
       build-iso:
-        description: Also build the installer ISOs (slow, ~30-60 min)
+        description: Also build the installer ISO(s) (slow, ~30-60 min)
         type: boolean
         default: true
+      iso:
+        description: Which image and ISO to build (eldeniz-os alone skips the Zephyrus image too)
+        type: choice
+        options: [eldeniz-os, eldeniz-os-zephyrus, both]
+        default: eldeniz-os
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
@@ -29,9 +34,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        recipe:
-          - recipe.yml
-          - recipe-zephyrus.yml
+        # a manual run for the generic ISO builds only recipe.yml; every other run builds both
+        recipe: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.iso == 'eldeniz-os' && '["recipe.yml"]' || '["recipe.yml","recipe-zephyrus.yml"]') }}
     steps:
       - uses: blue-build/github-action@v1.13
         with:
@@ -57,16 +61,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - image: eldeniz-os
-            source: eldeniz-os
-            config: ./disk_config/iso.toml
-          # bootc-image-builder has no installer repos for Bluefin ("distribution bluefin-45"),
-          # so this ISO installs eldeniz-os and its kickstart switches the system to the
-          # zephyrus image; the first `bootc upgrade` brings in NVIDIA + asusctl.
-          - image: eldeniz-os-zephyrus
-            source: eldeniz-os
-            config: ./disk_config/iso-zephyrus.toml
+        # the `iso` input picks the ISO(s)
+        image: ${{ fromJSON(inputs.iso == 'both' && '["eldeniz-os","eldeniz-os-zephyrus"]' || format('["{0}"]', inputs.iso)) }}
+    # Both ISOs install the eldeniz-os image. bootc-image-builder has no installer repos for Bluefin
+    # ("distribution bluefin-45"), so the Zephyrus ISO's kickstart switches the system to the
+    # zephyrus image; the first `bootc upgrade` brings in NVIDIA + asusctl.
+    env:
+      SOURCE: eldeniz-os
+      CONFIG: ${{ matrix.image == 'eldeniz-os' && './disk_config/iso.toml' || './disk_config/iso-zephyrus.toml' }}
     steps:
       - uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
 
@@ -76,17 +78,17 @@ jobs:
       - name: Prepare image reference
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          echo "IMAGE_REF=ghcr.io/${owner}/${{ matrix.source }}:latest" >> "$GITHUB_ENV"
+          echo "IMAGE_REF=ghcr.io/${owner}/${{ env.SOURCE }}:latest" >> "$GITHUB_ENV"
           echo "USER_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "USER_GID=$(id -g)" >> "$GITHUB_ENV"
-          sed -i "s|ghcr.io/OWNER/|ghcr.io/${owner}/|g" "${{ matrix.config }}"
+          sed -i "s|ghcr.io/OWNER/|ghcr.io/${owner}/|g" "${{ env.CONFIG }}"
 
       - name: Build ISO
         id: build
         uses: osbuild/bootc-image-builder-action@8661cd3832544ad68c12dcde8681b13ab0f56a8d # main
         with:
           builder-image: quay.io/centos-bootc/bootc-image-builder:latest
-          config-file: ${{ matrix.config }}
+          config-file: ${{ env.CONFIG }}
           image: ${{ env.IMAGE_REF }}
           chown: ${{ env.USER_UID }}:${{ env.USER_GID }}
           types: anaconda-iso
